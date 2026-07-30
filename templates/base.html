@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>{% block title %}FlipScrape | Flipkart Review Intelligence{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="brand-logo">
+                <i class="fa-solid fa-bolt brand-icon"></i>
+                <span>FlipScrape</span>
+            </a>
+            <div class="nav-links">
+                <a href="/"><i class="fa-solid fa-magnifying-glass"></i> Search</a>
+                <a href="/clear_cache" title="Clear all local cache"><i class="fa-solid fa-trash-can"></i> Clear Cache</a>
+                <a href="/health" target="_blank"><i class="fa-solid fa-heart-pulse"></i> API Status</a>
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-container">
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <p>&copy; 2026 FlipScrape Inc. Resilient &amp; Offline-First Flipkart Review Intelligence.</p>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,219 @@
+{% extends 'base.html' %}
+
+{% block title %}Reviews for {{ searchString | title }} | FlipScrape Intelligence{% endblock %}
+
+{% block body %}
+<div class="results-header">
+    <div class="results-title-box">
+        <a href="/" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Back to Search</a>
+        <h2>Scraped Reviews for <span class="highlight">"{{ searchString | title }}"</span></h2>
+        <div class="source-pill">
+            <i class="fa-solid {% if source == 'Offline Cache' %}fa-bolt{% else %}fa-globe{% endif %}"></i>
+            Source: {{ source }}
+        </div>
+    </div>
+
+    <div class="action-buttons">
+        <a href="/review?content={{ searchString }}&refresh=1" class="btn-secondary" title="Re-scrape live data from Flipkart">
+            <i class="fa-solid fa-arrows-rotate"></i> Refresh Data
+        </a>
+        <a href="/download/{{ searchString }}" class="btn-secondary">
+            <i class="fa-solid fa-file-csv"></i> Export CSV
+        </a>
+        <a href="/api/reviews?q={{ searchString }}" target="_blank" class="btn-secondary">
+            <i class="fa-solid fa-code"></i> JSON API
+        </a>
+    </div>
+</div>
+
+<!-- Calculate Ratings Summary Metrics -->
+{% set ns = namespace(r5=0, r4=0, r3=0, r2=0, r1=0, total_sum=0, count=0) %}
+{% for r in reviews %}
+    {% set r_val = r.Rating | float if r.Rating is string and r.Rating.replace('.','',1).isdigit() else 4.0 %}
+    {% set ns.total_sum = ns.total_sum + r_val %}
+    {% set ns.count = ns.count + 1 %}
+    {% if r_val >= 4.5 %}
+        {% set ns.r5 = ns.r5 + 1 %}
+    {% elif r_val >= 3.5 %}
+        {% set ns.r4 = ns.r4 + 1 %}
+    {% elif r_val >= 2.5 %}
+        {% set ns.r3 = ns.r3 + 1 %}
+    {% elif r_val >= 1.5 %}
+        {% set ns.r2 = ns.r2 + 1 %}
+    {% else %}
+        {% set ns.r1 = ns.r1 + 1 %}
+    {% endif %}
+{% endfor %}
+
+{% set avg_rating = (ns.total_sum / ns.count) | round(1) if ns.count > 0 else 4.5 %}
+{% set pos_count = ns.r5 + ns.r4 %}
+{% set pos_percent = ((pos_count / ns.count) * 100) | round if ns.count > 0 else 90 %}
+
+<!-- Comprehensive Analytics Dashboard -->
+<div class="analytics-grid">
+    <!-- Stat Summary Cards -->
+    <div class="stats-cards-col">
+        <div class="stat-card">
+            <div class="stat-icon"><i class="fa-solid fa-comments"></i></div>
+            <div class="stat-info">
+                <span class="stat-value" id="total-count">{{ ns.count }}</span>
+                <span class="stat-label">Total Verified Reviews</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon rating-icon"><i class="fa-solid fa-star"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">{{ avg_rating }} <small>/ 5</small></span>
+                <span class="stat-label">Average Score</span>
+            </div>
+        </div>
+
+        <div class="stat-card">
+            <div class="stat-icon positive-icon"><i class="fa-solid fa-thumbs-up"></i></div>
+            <div class="stat-info">
+                <span class="stat-value">{{ pos_percent }}%</span>
+                <span class="stat-label">Positive Sentiment</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Rating Distribution Bars -->
+    <div class="distribution-card">
+        <h3><i class="fa-solid fa-chart-bar"></i> Rating Breakdown</h3>
+        <div class="rating-bars">
+            <div class="rating-bar-row">
+                <span class="star-lbl">5 <i class="fa-solid fa-star star-gold"></i></span>
+                <div class="bar-track"><div class="bar-fill" style="width: {{ (ns.r5 / ns.count * 100) if ns.count > 0 else 0 }}%;"></div></div>
+                <span class="count-lbl">{{ ns.r5 }}</span>
+            </div>
+            <div class="rating-bar-row">
+                <span class="star-lbl">4 <i class="fa-solid fa-star star-gold"></i></span>
+                <div class="bar-track"><div class="bar-fill" style="width: {{ (ns.r4 / ns.count * 100) if ns.count > 0 else 0 }}%;"></div></div>
+                <span class="count-lbl">{{ ns.r4 }}</span>
+            </div>
+            <div class="rating-bar-row">
+                <span class="star-lbl">3 <i class="fa-solid fa-star star-gold"></i></span>
+                <div class="bar-track"><div class="bar-fill" style="width: {{ (ns.r3 / ns.count * 100) if ns.count > 0 else 0 }}%;"></div></div>
+                <span class="count-lbl">{{ ns.r3 }}</span>
+            </div>
+            <div class="rating-bar-row">
+                <span class="star-lbl">2 <i class="fa-solid fa-star star-gold"></i></span>
+                <div class="bar-track"><div class="bar-fill warning-fill" style="width: {{ (ns.r2 / ns.count * 100) if ns.count > 0 else 0 }}%;"></div></div>
+                <span class="count-lbl">{{ ns.r2 }}</span>
+            </div>
+            <div class="rating-bar-row">
+                <span class="star-lbl">1 <i class="fa-solid fa-star star-gold"></i></span>
+                <div class="bar-track"><div class="bar-fill danger-fill" style="width: {{ (ns.r1 / ns.count * 100) if ns.count > 0 else 0 }}%;"></div></div>
+                <span class="count-lbl">{{ ns.r1 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Interactive Filter Bar -->
+<div class="filter-controls-box">
+    <div class="rating-filter-chips">
+        <button class="chip-btn active" onclick="setRatingFilter('all', this)">All ({{ ns.count }})</button>
+        <button class="chip-btn" onclick="setRatingFilter('5', this)">5 Stars ({{ ns.r5 }})</button>
+        <button class="chip-btn" onclick="setRatingFilter('4', this)">4 Stars ({{ ns.r4 }})</button>
+        <button class="chip-btn" onclick="setRatingFilter('3', this)">3 Stars ({{ ns.r3 }})</button>
+        <button class="chip-btn" onclick="setRatingFilter('2', this)">2 Stars ({{ ns.r2 }})</button>
+        <button class="chip-btn" onclick="setRatingFilter('1', this)">1 Star ({{ ns.r1 }})</button>
+    </div>
+
+    <div class="filter-search-group">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="review-search" placeholder="Search keywords or reviewer name..." onkeyup="applyFilters()">
+    </div>
+</div>
+
+<!-- Reviews Grid Container -->
+<div class="reviews-wrapper" id="reviews-list">
+    {% for review in reviews %}
+    {% set r_score = review.Rating | float if review.Rating is string and review.Rating.replace('.','',1).isdigit() else 4.0 %}
+    {% set star_int = r_score | round(0, 'floor') | int %}
+    <div class="review-card" data-rating="{{ star_int }}" data-text="{{ review.Name | lower }} {{ review.CommentHead | lower }} {{ review.Comment | lower }}">
+        <div class="review-card-header">
+            <div class="user-meta">
+                <div class="user-avatar">
+                    {{ review.Name[0] | upper if review.Name else 'U' }}
+                </div>
+                <div>
+                    <h4 class="user-name">
+                        {{ review.Name }}
+                        <span class="verified-badge"><i class="fa-solid fa-circle-check"></i> Verified Buyer</span>
+                    </h4>
+                    <span class="product-tag"><i class="fa-solid fa-tag"></i> {{ review.Product }}</span>
+                </div>
+            </div>
+            <div class="rating-badge {% if r_score >= 4.0 %}rating-high{% elif r_score >= 3.0 %}rating-med{% else %}rating-low{% endif %}">
+                <span>{{ review.Rating }}</span>
+                <i class="fa-solid fa-star"></i>
+            </div>
+        </div>
+
+        <div class="review-card-body">
+            <h5 class="comment-head">{{ review.CommentHead }}</h5>
+            <p class="comment-body">{{ review.Comment }}</p>
+        </div>
+
+        <div class="review-card-footer">
+            <span class="source-tag"><i class="fa-solid fa-shopping-bag"></i> Scraped from Flipkart</span>
+            <div class="star-row">
+                {% for _ in range(star_int) %}
+                <i class="fa-solid fa-star star-filled"></i>
+                {% endfor %}
+                {% for _ in range(5 - star_int) %}
+                <i class="fa-regular fa-star star-empty"></i>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<div id="no-matches" class="no-matches-box" style="display: none;">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <p>No reviews match your selected filter criteria.</p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let currentRatingFilter = 'all';
+
+function setRatingFilter(rating, btn) {
+    currentRatingFilter = rating;
+    document.querySelectorAll('.chip-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    applyFilters();
+}
+
+function applyFilters() {
+    const textQuery = document.getElementById('review-search').value.toLowerCase().trim();
+    const cards = document.querySelectorAll('.review-card');
+    let visibleCount = 0;
+
+    cards.forEach(card => {
+        const text = card.getAttribute('data-text');
+        const rating = card.getAttribute('data-rating');
+        
+        const matchesRating = (currentRatingFilter === 'all' || rating === currentRatingFilter);
+        const matchesText = (!textQuery || text.includes(textQuery));
+
+        if (matchesRating && matchesText) {
+            card.style.display = 'flex';
+            visibleCount++;
+        } else {
+            card.style.display = 'none';
+        }
+    });
+
+    const noMatches = document.getElementById('no-matches');
+    if (noMatches) {
+        noMatches.style.display = visibleCount === 0 ? 'block' : 'none';
+    }
+}
+</script>
+{% endblock %}

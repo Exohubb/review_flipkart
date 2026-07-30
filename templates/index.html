@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+
+{% block title %}FlipScrape | Flipkart Review Intelligence & Scraper{% endblock %}
+
+{% block body %}
+<div class="hero-section">
+    <div class="hero-content">
+        <div class="badge-pill">
+            <i class="fa-solid fa-bolt"></i> Resilient Multi-Strategy Flipkart Scraper
+        </div>
+        <h1 class="hero-title">Flipkart Review Intelligence</h1>
+        <p class="hero-subtitle">Scrape real customer product reviews, analyze rating distributions, and export datasets in seconds.</p>
+
+        <div class="search-card">
+            <form action="/review" method="POST" id="search-form" onsubmit="showLoading()">
+                <div class="input-group">
+                    <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                    <input type="text" name="content" id="content" placeholder="Enter product name (e.g. iPhone 15, Headphones, Shoes)..." required autocomplete="off">
+                    <button type="submit" class="btn-primary" id="search-btn">
+                        <span>Scrape Reviews</span>
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+                </div>
+            </form>
+
+            <div class="loading-overlay" id="loading-spinner" style="display: none;">
+                <div class="spinner"></div>
+                <p>Scraping Flipkart reviews... Please wait</p>
+            </div>
+        </div>
+
+        <div class="popular-searches">
+            <span class="label"><i class="fa-solid fa-fire"></i> Try Searching:</span>
+            <div class="tag-cloud">
+                <a href="/review?content=iphone15" class="search-tag"><i class="fa-solid fa-mobile-screen-button"></i> iPhone 15</a>
+                <a href="/review?content=headphones" class="search-tag"><i class="fa-solid fa-headphones"></i> Sony Headphones</a>
+                <a href="/review?content=laptop" class="search-tag"><i class="fa-solid fa-laptop"></i> Gaming Laptop</a>
+                <a href="/review?content=smartwatch" class="search-tag"><i class="fa-solid fa-clock"></i> Smart Watch</a>
+                <a href="/review?content=shoes" class="search-tag"><i class="fa-solid fa-shoe-prints"></i> Running Shoes</a>
+            </div>
+        </div>
+
+        {% if recent_searches %}
+        <div class="recent-searches-box">
+            <div class="recent-header">
+                <h3><i class="fa-solid fa-clock-rotate-left"></i> Cached Offline Searches</h3>
+                <a href="/clear_cache" class="btn-clear-cache" onclick="return confirm('Clear all cached datasets?')">
+                    <i class="fa-solid fa-trash-can"></i> Clear Cache
+                </a>
+            </div>
+            <div class="recent-tags">
+                {% for item in recent_searches %}
+                <a href="/review?content={{ item }}" class="recent-tag">
+                    <i class="fa-solid fa-file-lines"></i> {{ item | title }}
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features-grid">
+    <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-shield-halved"></i></div>
+        <h3>Resilient DOM Scraper</h3>
+        <p>Uses multi-layer DOM anchor parsing and modern selector fallbacks to extract authentic reviews from Flipkart live.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-bolt"></i></div>
+        <h3>Sub-Second Caching</h3>
+        <p>Stores scraped review datasets locally in lightweight JSON and CSV format for instant offline retrieval.</p>
+    </div>
+    <div class="feature-card">
+        <div class="feature-icon"><i class="fa-solid fa-chart-pie"></i></div>
+        <h3>Sentiment Analytics</h3>
+        <p>Automatically computes average rating scores, 1–5 star breakdown distributions, and verified buyer filters.</p>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function showLoading() {
+    const spinner = document.getElementById('loading-spinner');
+    const searchBtn = document.getElementById('search-btn');
+    if (spinner) spinner.style.display = 'flex';
+    if (searchBtn) searchBtn.disabled = true;
+}
+</script>
+{% endblock %}
